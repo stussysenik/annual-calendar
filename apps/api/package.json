@@ -12,7 +12,6 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@annual-calendar/core": "workspace:*",
     "@hono/node-server": "^1.19.9",
     "hono": "^4.10.4"
   },

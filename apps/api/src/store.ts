@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { YearData } from '@annual-calendar/core';
+import type { YearData } from './types.js';
 
 const memory = new Map<number, YearData>();
 const useFile = !process.env.VERCEL;

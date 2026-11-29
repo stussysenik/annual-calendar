@@ -1,11 +1,11 @@
 import { fileURLToPath } from 'node:url';
 
-import { isYearData } from '@annual-calendar/core';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { cors } from 'hono/cors';
 import { Hono } from 'hono';
 
-import { deleteYear, readYear, storageMode, writeYear } from './store';
+import { deleteYear, readYear, storageMode, writeYear } from './store.js';
+import { isYearData } from './types.js';
 
 export const app = new Hono();
 
