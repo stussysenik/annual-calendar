@@ -1,0 +1,37 @@
+{
+  "name": "annual-calendar",
+  "version": "0.1.0",
+  "private": true,
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "10.33.0"
+    }
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:web": "turbo dev --filter=@annual-calendar/mobile",
+    "dev:api": "turbo dev --filter=@annual-calendar/api",
+    "build": "turbo build",
+    "build:web": "turbo build:web",
+    "typecheck": "turbo typecheck",
+    "lint": "turbo lint",
+    "test": "turbo test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^24.10.1",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.8",
+    "husky": "^9.1.7",
+    "oxlint": "^1.35.0",
+    "prettier": "^3.6.2",
+    "turbo": "^2.6.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.48.0",
+    "vitest": "^4.0.15"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+.expo
+.turbo
+public
+coverage
+.vercel
+docs/mocks
+*.log
+apps/api/data

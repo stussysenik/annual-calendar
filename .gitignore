@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.expo/
+.turbo/
+public/
+coverage/
+.vercel/
+*.log
+apps/api/data/
+.env
+.env.local
+.DS_Store

@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Annual — constrained calendar mock</title>
+    <style>
+      :root {
+        --ink-1: rgba(0, 0, 0, 0.92);
+        --ink-2: rgba(0, 0, 0, 0.64);
+        --ink-3: rgba(0, 0, 0, 0.44);
+        --ink-4: rgba(0, 0, 0, 0.3);
+        --line: rgba(0, 0, 0, 0.1);
+        --hatch: rgba(0, 0, 0, 0.075);
+        --sheet-w: 1512px;
+        --sheet-h: 3742px;
+        --preview-scale: 1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      body {
+        font-family: Inter, 'Noto Sans', system-ui, sans-serif;
+        background: rgb(0 0 0 / 4%);
+        color: var(--ink-1);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 24px;
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+
+      .toolbar .brand {
+        font-weight: 500;
+        color: var(--ink-1);
+        margin-right: 8px;
+      }
+
+      .toolbar .hint {
+        margin-left: 8px;
+        color: var(--ink-3);
+      }
+
+      .toolbar button,
+      .toolbar select {
+        font: inherit;
+        height: 28px;
+        padding: 0 10px;
+        background: #fff;
+        color: var(--ink-1);
+        border: 1px solid var(--ink-4);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .toolbar button:hover,
+      .toolbar select:hover {
+        background: rgb(0 0 0 / 5%);
+      }
+      .toolbar button:focus-visible,
+      .toolbar select:focus-visible {
+        outline: 2px solid var(--ink-1);
+        outline-offset: 2px;
+      }
+
+      .stage {
+        width: calc(var(--sheet-w) * var(--preview-scale));
+        height: calc(var(--sheet-h) * var(--preview-scale));
+        margin: 0 auto 48px;
+      }
+
+      .sheet {
+        width: var(--sheet-w);
+        height: var(--sheet-h);
+        padding: 48px;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border: 1px solid var(--line);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+        transform: scale(var(--preview-scale));
+        transform-origin: top left;
+      }
+
+      .masthead {
+        height: 156px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-bottom: 18px;
+      }
+
+      .title-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      .wordmark {
+        font-size: 40px;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+      }
+
+      .year {
+        font-size: 54px;
+        font-weight: 500;
+        letter-spacing: -0.035em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .deck {
+        display: flex;
+        gap: 10px;
+        font-size: 15px;
+        color: var(--ink-2);
+      }
+
+      .grid {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 150px repeat(7, 1fr);
+        grid-template-rows: 58px repeat(var(--weeks), minmax(0, 1fr));
+        border-top: 1px solid var(--line);
+        border-left: 1px solid var(--line);
+      }
+
+      .corner,
+      .colhead,
+      .rail,
+      .day {
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .corner {
+        padding: 8px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 2px;
+      }
+
+      .corner span:first-child {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-2);
+      }
+      .corner span:last-child {
+        font-size: 11px;
+        color: var(--ink-3);
+      }
+
+      .colhead {
+        display: flex;
+        align-items: center;
+        padding-left: 10px;
+        font-size: 14px;
+        color: var(--ink-2);
+      }
+
+      .colhead.sat {
+        border-left: 2px solid var(--ink-3);
+      }
+
+      .rail {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        border-right: 2px solid var(--ink-3);
+      }
+
+      .wk {
+        font-size: 15px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .keepers {
+        display: flex;
+        gap: 5px;
+      }
+
+      .keeper {
+        width: 14px;
+        height: 14px;
+        padding: 0;
+        border: 1px solid var(--ink-4);
+        border-radius: 1px;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .keeper[aria-pressed='true'] {
+        background: var(--ink-1);
+        border-color: var(--ink-1);
+      }
+      .keeper:disabled {
+        cursor: default;
+        border-color: var(--line);
+      }
+      .keeper:focus-visible {
+        outline: 2px solid var(--ink-1);
+        outline-offset: 2px;
+      }
+
+      .day {
+        position: relative;
+        min-width: 0;
+        padding: 7px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        overflow: hidden;
+      }
+
+      .date {
+        font-size: 17px;
+        font-weight: 500;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .month .date {
+        font-size: 14px;
+        letter-spacing: 0.01em;
+      }
+      .weekend .date {
+        color: rgba(0, 0, 0, 0.55);
+      }
+      .out .date {
+        color: rgba(0, 0, 0, 0.34);
+      }
+
+      .day.weekend,
+      .day.out {
+        background-image: repeating-linear-gradient(
+          135deg,
+          var(--hatch) 0 1px,
+          transparent 1px 7px
+        );
+      }
+
+      .day.sat {
+        border-left: 2px solid var(--ink-3);
+      }
+
+      .write {
+        font-size: 13px;
+        line-height: 1.25;
+        color: rgba(0, 0, 0, 0.88);
+        outline: none;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .day.today::before {
+        content: '';
+        position: absolute;
+        top: 7px;
+        right: 9px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ink-1);
+      }
+
+      @media screen {
+        .day:hover {
+          background-color: rgb(0 0 0 / 2.5%);
+        }
+      }
+
+      .foot {
+        height: 60px;
+        flex: none;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--ink-3);
+      }
+
+      @page {
+        size: 400mm 990mm;
+        margin: 0;
+      }
+
+      @media print {
+        :root {
+          --preview-scale: 1;
+        }
+        html,
+        body {
+          background: #fff;
+        }
+        .toolbar {
+          display: none;
+        }
+        .stage {
+          width: auto;
+          height: auto;
+          margin: 0;
+        }
+        .sheet {
+          transform: none;
+          border: 0;
+        }
+        .day:hover {
+          background-color: transparent;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <span class="brand">Annual</span>
+      <select id="year" aria-label="Year">
+        <option>2026</option>
+        <option>2027</option>
+        <option>2028</option>
+      </select>
+      <button id="clear" type="button">Clear year</button>
+      <button id="print" type="button">Print sheet</button>
+      <span class="hint">Write in a day · three keepers a week</span>
+    </div>
+
+    <div class="stage">
+      <div class="sheet">
+        <header class="masthead">
+          <div class="title-row">
+            <span class="wordmark">Annual</span>
+            <span class="year" id="yearLabel">2026</span>
+          </div>
+          <div class="deck">
+            <span id="weekCount">53 weeks</span>
+            <span>·</span>
+            <span>3 keepers each</span>
+          </div>
+        </header>
+        <div class="grid" id="grid"></div>
+        <footer class="foot">
+          <span id="keeperCount">0 / 156 keepers</span>
+          <span>Print at 100% · 400 × 990 mm</span>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      const DAY = 86400000;
+      const MONTHS = [
+        'JAN',
+        'FEB',
+        'MAR',
+        'APR',
+        'MAY',
+        'JUN',
+        'JUL',
+        'AUG',
+        'SEP',
+        'OCT',
+        'NOV',
+        'DEC',
+      ];
+      const WEEKDAYS = [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ];
+      const KEY = 'annual-calendar-mock-v1';
+      const SEED = {
+        2026: {
+          keepers: {
+            2: [1, 0, 0],
+            8: [1, 1, 0],
+            15: [1, 0, 0],
+            22: [1, 1, 1],
+            40: [1, 0, 0],
+            47: [1, 1, 0],
+          },
+          notes: {
+            '2026-01-14': 'Dentist 09',
+            '2026-02-11': 'Taxes',
+            '2026-03-24': 'Sauna',
+            '2026-05-29': 'Tokyo',
+            '2026-06-05': 'Tokyo',
+            '2026-09-17': 'Deadline',
+            '2026-11-28': 'Book',
+            '2026-12-19': 'Family',
+          },
+        },
+        2027: { keepers: {}, notes: {} },
+        2028: { keepers: {}, notes: {} },
+      };
+
+      const today = new Date();
+      const todayKey = dateKey(today);
+
+      let state;
+      try {
+        state = JSON.parse(localStorage.getItem(KEY)) || structuredClone(SEED);
+      } catch {
+        state = structuredClone(SEED);
+      }
+
+      const grid = document.getElementById('grid');
+      const yearSelect = document.getElementById('year');
+
+      function dateKey(d) {
+        return (
+          d.getFullYear() +
+          '-' +
+          String(d.getMonth() + 1).padStart(2, '0') +
+          '-' +
+          String(d.getDate()).padStart(2, '0')
+        );
+      }
+
+      function mondayOf(d) {
+        const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+        return x;
+      }
+
+      function buildWeeks(year) {
+        const start = mondayOf(new Date(year, 0, 1));
+        const end = mondayOf(new Date(year, 11, 31));
+        const weeks = [];
+        for (let t = start.getTime(); t <= end.getTime(); t += 7 * DAY) {
+          const monday = new Date(t);
+          const days = [];
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(t + i * DAY);
+            days.push(d);
+          }
+          weeks.push(days);
+        }
+        return weeks;
+      }
+
+      function save() {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      }
+
+      function countKeepers(bucket) {
+        return Object.values(bucket.keepers).reduce(
+          (n, marks) => n + marks.filter(Boolean).length,
+          0,
+        );
+      }
+
+      function setScale() {
+        const scale = Math.min(1, (window.innerWidth - 96) / 1512);
+        document.documentElement.style.setProperty('--preview-scale', scale.toFixed(4));
+      }
+
+      function render() {
+        const year = Number(yearSelect.value);
+        if (!state[year]) state[year] = { keepers: {}, notes: {} };
+        const bucket = state[year];
+        const weeks = buildWeeks(year);
+
+        document.getElementById('yearLabel').textContent = year;
+        document.getElementById('weekCount').textContent = weeks.length + ' weeks';
+        grid.style.setProperty('--weeks', weeks.length);
+        grid.replaceChildren();
+
+        const head = document.createElement('div');
+        head.className = 'corner';
+        head.innerHTML = '<span>Week</span><span>Keepers · 3</span>';
+        grid.append(head);
+
+        WEEKDAYS.forEach((name, i) => {
+          const el = document.createElement('div');
+          el.className = 'colhead' + (i >= 5 ? ' sat' : '');
+          el.textContent = name;
+          grid.append(el);
+        });
+
+        weeks.forEach((days, wi) => {
+          const rail = document.createElement('div');
+          rail.className = 'rail';
+          const wk = document.createElement('span');
+          wk.className = 'wk';
+          wk.textContent = String(wi + 1).padStart(2, '0');
+          rail.append(wk);
+
+          const marks = bucket.keepers[wi] || [false, false, false];
+          const used = marks.filter(Boolean).length;
+
+          const slots = document.createElement('div');
+          slots.className = 'keepers';
+          marks.forEach((on, si) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'keeper';
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.setAttribute('aria-label', 'Keeper ' + (si + 1) + ', week ' + (wi + 1));
+            if (!on && used === 3) b.disabled = true;
+            b.addEventListener('click', () => {
+              marks[si] = !marks[si];
+              bucket.keepers[wi] = marks;
+              b.setAttribute('aria-pressed', marks[si] ? 'true' : 'false');
+              const used = marks.filter(Boolean).length;
+              Array.from(slots.children).forEach((slot, idx) => {
+                slot.disabled = !marks[idx] && used === 3;
+              });
+              document.getElementById('keeperCount').textContent =
+                countKeepers(bucket) + ' / ' + weeks.length * 3 + ' keepers';
+              save();
+            });
+            slots.append(b);
+          });
+          rail.append(slots);
+          grid.append(rail);
+
+          days.forEach((d, di) => {
+            const key = dateKey(d);
+            const cell = document.createElement('div');
+            cell.className =
+              'day' +
+              (di >= 5 ? ' weekend' : '') +
+              (di === 5 ? ' sat' : '') +
+              (d.getFullYear() !== year ? ' out' : '') +
+              (key === todayKey ? ' today' : '');
+
+            const num = document.createElement('span');
+            num.className = 'date';
+            num.textContent =
+              d.getDate() === 1
+                ? MONTHS[d.getMonth()] + ' 01'
+                : String(d.getDate()).padStart(2, '0');
+            if (d.getDate() === 1) cell.classList.add('month');
+            cell.append(num);
+
+            const write = document.createElement('span');
+            write.className = 'write';
+            write.contentEditable = 'true';
+            write.spellcheck = false;
+            write.setAttribute('aria-label', 'Notes for ' + key);
+            write.textContent = bucket.notes[key] || '';
+            write.addEventListener('input', () => {
+              const text = write.textContent.trim();
+              if (text) bucket.notes[key] = text;
+              else delete bucket.notes[key];
+              save();
+            });
+            cell.append(write);
+            grid.append(cell);
+          });
+        });
+
+        document.getElementById('keeperCount').textContent =
+          countKeepers(bucket) + ' / ' + weeks.length * 3 + ' keepers';
+      }
+
+      yearSelect.addEventListener('change', () => {
+        setScale();
+        render();
+      });
+      document.getElementById('print').addEventListener('click', () => window.print());
+      document.getElementById('clear').addEventListener('click', () => {
+        const year = Number(yearSelect.value);
+        state[year] = { keepers: {}, notes: {} };
+        save();
+        render();
+      });
+      window.addEventListener('resize', setScale);
+
+      setScale();
+      render();
+    </script>
+  </body>
+</html>
