@@ -10,3 +10,10 @@
 - Verified 5/5 core tests, strict TS, oxlint + eslint, Prettier, web export, API health/write/read/400, and a Chrome pass with 0 console errors, 159 keeper fields, 371 day fields, reload persistence, all three tabs, and `Saved to api`.
 - Added `docs/mocks/` to the Prettier ignore list; mocks stay formatter-ignored.
 - Vercel deploy is pending: no credentials in this session, so no push or deploy claim was made.
+
+## 2026-11-29 — deploy
+
+- Supersedes the pending-deploy line above: credentials appeared, the repo was pushed to `https://github.com/stussysenik/annual-calendar`, and the app deployed to `https://annual-calendar-psi.vercel.app`.
+- Vercel fixes recorded: project Node set to 24.x, all paths routed through the Hono function with `includeFiles: public/**`, root marked `type: module`, and explicit `.js` specifiers used in the function bundle.
+- Production checks: `/`, `/month`, `/keepers` all 200; `/api/health` reports `storage: memory`; PUT/GET round-trip; Chrome 0 console errors, 159 keeper fields, 371 day fields, three tabs, `Saved in api memory`.
+- Server persistence on Vercel is memory-only by design; device storage stays authoritative.

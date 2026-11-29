@@ -49,7 +49,9 @@ Locally the API persists JSON under `apps/api/data/`. On Vercel it runs in memor
 
 ## Deploy
 
-Vercel serves `public/` and the Hono function at `api/index.ts`. Run `pnpm build:web` before deploying; `vercel.json` sets that as the build command. Deployment needs an authenticated Vercel CLI in the publishing session.
+Live: `https://annual-calendar-psi.vercel.app`
+
+Vercel routes every path through the Hono function at `api/index.ts`, which serves the exported HTML from `public/` and handles `/api/*`. Run `pnpm build:web` before deploying; `vercel.json` sets that as the build command. Deployment needs an authenticated Vercel CLI in the publishing session.
 
 ## Verification
 
